@@ -22,16 +22,32 @@ const LandingPage = () => {
   const [movies, setMovies] = useState([]);
 
   useEffect(() => {
-    setMovies([]);
-    async function fetchTopRated() {
+    let cancelled = false;
+    let timer;
+
+    // Retries because the backend can be slow or fail on the first request
+    async function fetchTopRated(attempt = 1) {
       try {
         const res = await api.get("/tmdb/toprated");
-        setMovies(res.data.movies || []);
+        const list = res.data.movies || [];
+        if (list.length === 0) throw new Error("No movies returned");
+        if (!cancelled) setMovies(list);
       } catch (error) {
         console.log(error);
+        const status = error.response?.status;
+        const blocked = status === 401 || status === 403;
+        if (!cancelled && !blocked && attempt < 6) {
+          timer = setTimeout(() => fetchTopRated(attempt + 1), attempt * 3000);
+        }
       }
     }
+
     fetchTopRated();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   const [showSecretModal, setShowSecretModal] = useState(false);
@@ -132,13 +148,23 @@ const LandingPage = () => {
             key={movies.length}
             className="relative hidden h-[640px] gap-5 overflow-hidden lg:flex"
           >
-            <MarqueeColumn movies={col1Movies} direction="up" />
-            <MarqueeColumn
-              movies={col2Movies}
-              direction="down"
-              padding="pt-16"
-            />
-            <MarqueeColumn movies={col3Movies} direction="up" padding="pt-8" />
+            {movies.length === 0 ? (
+              <PosterPlaceholders />
+            ) : (
+              <>
+                <MarqueeColumn movies={col1Movies} direction="up" />
+                <MarqueeColumn
+                  movies={col2Movies}
+                  direction="down"
+                  padding="pt-16"
+                />
+                <MarqueeColumn
+                  movies={col3Movies}
+                  direction="up"
+                  padding="pt-8"
+                />
+              </>
+            )}
 
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--color-bg-base)] via-[var(--color-bg-base)]/30 to-transparent" />
             <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[var(--color-bg-base)] to-transparent" />
@@ -478,6 +504,18 @@ const MarqueeColumn = ({ movies, direction = "up", padding = "" }) => (
     </div>
   </div>
 );
+
+const PosterPlaceholders = () =>
+  ["", "pt-16", "pt-8"].map((padding, column) => (
+    <div key={column} className={`flex flex-col gap-5 ${padding}`}>
+      {[0, 1, 2].map((item) => (
+        <div
+          key={item}
+          className="h-[210px] w-[140px] shrink-0 animate-pulse rounded-lg bg-[var(--color-bg-elevated)]"
+        />
+      ))}
+    </div>
+  ));
 
 const FEATURES = [
   {

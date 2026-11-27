@@ -14,10 +14,16 @@ const battleRoutes = require("./routes/battle.routes");
 const recoveryRoutes = require("./routes/recovery.routes");
 const app = express();
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    process.env.CLIENT_URL,
+].filter(Boolean);
+
 app.use(helmet());
 app.use(
     cors({
-        origin: process.env.CLIENT_URL,
+        origin: allowedOrigins,
         credentials: true,
     })
 );
@@ -42,7 +48,5 @@ app.use("/api/saved", savedRoutes);
 app.use("/api/personalized", personalizedRoutes);
 app.use("/api/battle", battleRoutes);
 app.use("/api/recovery", recoveryRoutes);
-
-
 
 module.exports = app;

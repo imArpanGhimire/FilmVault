@@ -4,6 +4,7 @@ import { Eye, EyeOff, Lock, User } from "lucide-react";
 
 import api from "../api/axios";
 import moviesBg from "../images/bg1.jpg";
+import filmVaultIcon from "../images/filmvault-icon-zoomed.png";
 
 const initialFormData = {
   username: "",
@@ -77,9 +78,11 @@ const RegisterPage = () => {
           {/* LOGO */}
           <div className="mb-8">
             <div className="mb-2 flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-text-primary)] text-[var(--color-bg-base)]">
-                <span className="text-sm font-bold">F</span>
-              </div>
+              <img
+                src={filmVaultIcon}
+                alt=""
+                className="h-9 w-9 object-contain"
+              />
 
               <span className="text-base font-semibold">FilmVault</span>
             </div>
@@ -100,16 +103,16 @@ const RegisterPage = () => {
           <form onSubmit={handleRegister} className="mt-8 space-y-4">
             {/* NOTICE */}
             {showNotice && (
-              <div className="relative rounded-lg border border-yellow-500/20 bg-yellow-500/10 px-3 py-2">
+              <div className="relative rounded-lg border border-yellow-500/50 bg-yellow-500/15 px-3 py-2">
                 <button
                   type="button"
                   onClick={() => setShowNotice(false)}
-                  className="absolute right-2 top-2 text-xs text-yellow-300 hover:text-white"
+                  className="absolute right-2 top-2 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                 >
                   ✕
                 </button>
 
-                <span className="block pr-5 text-[11px] leading-relaxed text-yellow-200">
+                <span className="block pr-5 text-[11px] leading-relaxed text-[var(--color-text-primary)]">
                   Remember your username. You'll need it if you ever forget your
                   password.
                 </span>

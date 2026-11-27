@@ -133,20 +133,47 @@ async function savemovie(req, res) {
 }
 
 
+// Saved in memory so TMDB is not called 10 times on every visit
+const CACHE_TIME = 60 * 60 * 1000 // 1 hour
+let topRatedCache = { movies: [], savedAt: 0 }
+
+async function fetchTopRatedPage(page) {
+    const response = await fetch(`${TMDB_BASE}/movie/top_rated?language=en-US&page=${page}`, { headers })
+
+    if (!response.ok) {
+        throw new Error(`TMDB page ${page} failed with status ${response.status}`)
+    }
+
+    const data = await response.json()
+    return data.results || []
+}
+
 async function topRatedMovies(req, res) {
     try {
+        if (topRatedCache.movies.length && Date.now() - topRatedCache.savedAt < CACHE_TIME) {
+            return res.status(200).json({ movies: topRatedCache.movies })
+        }
+
         // Fetch 10 pages in parallel = 200 movies
         const pageNumbers = Array.from({ length: 10 }, (_, i) => i + 1);
 
-        const responses = await Promise.all(
-            pageNumbers.map((page) =>
-                fetch(`${TMDB_BASE}/movie/top_rated?language=en-US&page=${page}`, { headers })
-            )
-        );
+        // allSettled: one failed page does not break the whole list
+        const results = await Promise.allSettled(pageNumbers.map(fetchTopRatedPage));
 
-        const dataArr = await Promise.all(responses.map((r) => r.json()));
+        const failed = results.filter((r) => r.status === "rejected");
+        failed.forEach((r) => console.log(r.reason));
 
-        const allResults = dataArr.flatMap((d) => d.results);
+        const allResults = results
+            .filter((r) => r.status === "fulfilled")
+            .flatMap((r) => r.value);
+
+        if (allResults.length === 0) {
+            // use the older list if there is one
+            if (topRatedCache.movies.length) {
+                return res.status(200).json({ movies: topRatedCache.movies })
+            }
+            return res.status(500).json({ message: "Failed to fetch top rated movies" });
+        }
 
         const movies = allResults.map((m) => ({
             tmdbId: m.id,
@@ -162,6 +189,11 @@ async function topRatedMovies(req, res) {
             language: m.original_language,
             rating: m.vote_average,
         }));
+
+        // only cache a complete list
+        if (failed.length === 0) {
+            topRatedCache = { movies, savedAt: Date.now() }
+        }
 
         return res.status(200).json({ movies });
     } catch (e) {
