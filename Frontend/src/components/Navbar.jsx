@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { toast } from "../utils/toast";
 import ThemeToggleButton from "./ThemeToggleButton";
+import filmVaultIcon from "../images/filmvault-icon-zoomed.png";
 import {
   Bookmark,
   Check,
@@ -358,9 +359,11 @@ const Navbar = () => {
             onClick={() => navigate("/movies")}
             className="flex items-center gap-2 transition hover:opacity-80"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-text-primary)] text-[var(--color-bg-base)]">
-              <span className="text-sm font-bold">F</span>
-            </div>
+            <img
+              src={filmVaultIcon}
+              alt=""
+              className="h-9 w-9 object-contain"
+            />
             <span className="text-base font-semibold tracking-tight text-[var(--color-text-primary)]">
               FilmVault
             </span>

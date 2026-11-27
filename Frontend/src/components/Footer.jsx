@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import filmVaultIcon from "../images/filmvault-icon-zoomed.png";
 
 const footerSections = [
   {
@@ -41,9 +42,11 @@ const Footer = () => {
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Link to="/" className="mb-4 flex w-fit items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-text-primary)] text-[var(--color-bg-base)]">
-                <span className="text-sm font-bold">F</span>
-              </div>
+              <img
+                src={filmVaultIcon}
+                alt=""
+                className="h-9 w-9 object-contain"
+              />
               <span className="text-base font-semibold tracking-tight text-[var(--color-text-primary)]">
                 FilmVault
               </span>
